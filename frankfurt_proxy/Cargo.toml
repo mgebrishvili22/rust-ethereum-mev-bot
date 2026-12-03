@@ -1,0 +1,25 @@
+[package]
+name = "frankfurt-proxy"
+version = "0.1.0"
+edition = "2021"
+
+# Standalone — builds on the Frankfurt VPS with just these deps (no need for the
+# whole bot project). Run: cargo build --release && ./target/release/frankfurt-proxy
+
+[[bin]]
+name = "frankfurt-proxy"
+path = "src/main.rs"
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "macros", "time"] }
+# rustls (not native-tls) so it builds on a bare VPS with no libssl-dev installed.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# opt-level 1 + thin codegen keeps peak compiler/linker RAM low enough to build on a
+# 1GB VPS without OOM. Plenty fast for a forwarding proxy (it's I/O-bound, not CPU-bound).
+[profile.release]
+opt-level = 1
+codegen-units = 16
+lto = false

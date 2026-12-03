@@ -1,0 +1,111 @@
+[package]
+name = "rust-ethereum-mev-bot"
+version = "0.1.0"
+edition = "2021"
+authors = ["Giorgi Mgebrishvili"]
+
+# Performance optimizations
+[profile.release]
+opt-level = 3
+lto = "fat"              # Full Link-Time Optimization
+codegen-units = 1        # Better optimization, slower compile
+panic = "abort"          # Smaller binary, no unwinding
+strip = true             # Strip symbols for smaller binary
+
+[profile.dev]
+opt-level = 1            # Some optimization for faster dev iteration
+
+[dependencies]
+# === Core Async Runtime ===
+tokio = { version = "1.41", features = ["full", "tracing"] }
+tokio-util = "0.7"
+tower = "0.5"
+
+# === Alloy - Modern Ethereum Library (Complete Stack) ===
+# Alloy replaces ethers-rs with better performance and type safety
+alloy = { version = "1.0.42", features = [
+    "consensus",
+    "contract",
+    "eips",
+    "k256",
+    "network",
+    "provider-http",
+    "json-rpc",
+    "rpc-types",
+    "node-bindings",     # Nethermind/Geth bindings
+    "rpc-types-trace",   # For trace_block, trace_transaction
+    "rpc-types-engine",  # Engine API types
+    "signer-local",      # Local wallet signing
+    "provider-ws",       # WebSocket provider (critical for mempool)
+    "provider-ipc",      # IPC provider (lowest latency)
+] }
+
+# === REVM - Embedded EVM for Local Simulation ===
+# This is THE killer feature: simulate transactions at microsecond scale
+revm = { version = "29.0.0", default-features = false, features = [
+    "std",
+    "serde",
+    "secp256k1",
+    "portable",
+    "blst",
+    "c-kzg",
+    "optional_eip3607",
+    "optional_block_gas_limit",
+    "optional_no_base_fee",
+] }
+
+# === State Management & Caching ===
+# Graph algorithms for arbitrage paths
+petgraph = "0.6"
+
+# Polars for high-performance dataframes (optional for analytics)
+polars = { version = "0.44", features = ["lazy", "parquet"], optional = true }
+
+# High-performance concurrent hashmap for pool state caching
+dashmap = "6.1"
+parking_lot = "0.12"     # Faster mutexes than std
+
+# === Serialization ===
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+bincode = "1.3"          # Binary serialization for speed
+
+# === Cryptography ===
+ethers-core = "2.0"      # Keep for some crypto utilities (signing)
+
+# === Utilities ===
+anyhow = "1.0"
+thiserror = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+async-trait = "0.1"
+futures = "0.3"
+futures-util = "0.3"
+hex = "0.4"
+once_cell = "1.19"
+quanta = "0.12"
+sntpc = "0.3"
+eventsource-client = "0.12"
+
+# === Numeric Operations ===
+# Critical for DEX math (sqrt, liquidity calculations)
+ruint = "1.12"
+ethnum = "1.5"
+
+# === HTTP Client (for Flashbots relay) ===
+reqwest = { version = "0.12", features = ["json", "default-tls"] }
+
+# === Configuration ===
+dotenv = "0.15"
+config = "0.14"
+ratatui = "0.29.0"
+crossterm = "0.29.0"
+chrono = { version = "0.4.44", features = ["serde"] }
+
+[dev-dependencies]
+criterion = "0.5"        # Benchmarking
+proptest = "1.4"         # Property-based testing
+
+[features]
+default = ["analytics"]
+analytics = ["polars"]   # Enable analytics features

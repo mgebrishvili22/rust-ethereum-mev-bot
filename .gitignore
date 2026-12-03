@@ -1,0 +1,41 @@
+# Local credentials and environment configuration
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.keystore
+*.p12
+*.pfx
+
+# Build outputs and dependency directories
+/target/
+**/target/
+/out/
+/cache/
+/broadcast/
+/dashboard/node_modules/
+/dashboard/dist/
+
+# Generated data and run artifacts
+/data/
+/reports/
+*.log
+*.log.*
+*.jsonl
+*.pid
+*.hex
+*.dis
+*.bak*
+*.backup
+*.tmp
+*.out
+*.err
+__pycache__/
+*.pyc
+
+# Local editor files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
